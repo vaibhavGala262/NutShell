@@ -9,9 +9,30 @@
 
 *A modern, feature-rich shell implementation with advanced capabilities, built in C for performance and portability.*
 
-[Features](#-features) • [Installation](#-installation) • [Usage](#-usage) • [Contributing](#-contributing)
+[Quick Install](#-quick-install-linux-x86_64--aarch64-wsl) • [Features](#-features) • [Installation](#-installation) • [Usage](#-usage) • [Contributing](#-contributing)
 
 </div>
+
+---
+
+## 🚀 Install & Run in One Line
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/vaibhavGala262/NutShell/main/install.sh | bash
+```
+
+Then start the shell:
+
+```bash
+nutshell
+```
+
+> If you see `nutshell: command not found`, open a new terminal (or add the `export PATH=...` line the installer printed to your `~/.bashrc`).
+
+- **Works on:** Linux (x86_64, aarch64) and Windows via [WSL](https://learn.microsoft.com/windows/wsl/install). No compiler or libraries needed, it installs a prebuilt, checksum-verified binary.
+- **Windows:** native PowerShell/CMD isn't supported. Install WSL (`wsl --install` in an admin PowerShell), open the Ubuntu terminal, and run the line above.
+- **macOS:** no prebuilt binary yet, [build from source](#-installation) instead.
+- More options (pinned versions, `.deb`, uninstall): see [Quick Install](#-quick-install-linux-x86_64--aarch64-wsl).
 
 ---
 
