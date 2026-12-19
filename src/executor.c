@@ -6,6 +6,7 @@
 #include <fcntl.h>  // For open() flags
 #include <errno.h>
 #include "executor.h"
+#include "builtins.h"
 #include <signal.h>
 #include <debug.h>
 
