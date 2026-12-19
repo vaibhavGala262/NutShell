@@ -61,7 +61,7 @@ jobs:
           # was copied out first.
           VERSION="${TAG#v}" \
           MAINTAINER="Vaibhav Gala <vaibhavGala262@users.noreply.github.com>" \
-            ./scripts/build-deb.sh
+            bash ./scripts/build-deb.sh
           cp dist/nutshell_*.deb release-assets/
           ls -la release-assets
 
