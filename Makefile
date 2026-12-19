@@ -39,6 +39,17 @@ release: clean-build setup $(TARGET)
 	@echo "Optimizations: Enabled (-O2)"
 	@echo "Usage: ./$(TARGET)"
 
+# STATIC BUILD - Fully static binary (no readline/ncurses needed at runtime).
+# Used for the portable binaries attached to GitHub releases.
+# Requires libreadline-dev (provides libreadline.a and libtinfo.a).
+.PHONY: static
+static: DEBUG_LEVEL=0
+static: CFLAGS = $(BASE_CFLAGS) -O2 -DNDEBUG -DDEFAULT_DEBUG_LEVEL=$(DEBUG_LEVEL)
+static: LIBS = -static -lreadline -ltinfo
+static: clean-build setup $(TARGET)
+	@echo "=== STATIC BUILD COMPLETE ==="
+	@echo "Usage: ./$(TARGET)"
+
 # DEBUG BUILD - Full debug info, no optimization
 .PHONY: debug
 debug: DEBUG_LEVEL=3
@@ -176,7 +187,13 @@ help: info
 	@echo "Other targets:"
 	@echo "  clean    - Remove all build files"
 	@echo "  setup    - Create directories"
+	@echo "  deb      - Build a .deb package"
 	@echo "  help     - Show this help"
+
+# Build Debian package
+.PHONY: deb
+deb:
+	./scripts/build-deb.sh
 
 # Declare phony targets
 .PHONY: all clean run setup help info clean-build

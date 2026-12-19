@@ -1,0 +1,10 @@
+Package: nutshell
+Version: @VERSION@
+Section: shells
+Priority: optional
+Architecture: @ARCH@
+Depends: libreadline8t64 | libreadline8
+Maintainer: @MAINTAINER@
+Homepage: https://github.com/vaibhavGala262/NutShell
+Description: NutShell - A feature-rich Unix shell
+ A modern, feature-rich shell implementation in C.

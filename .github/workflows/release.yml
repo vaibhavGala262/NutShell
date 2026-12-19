@@ -1,35 +1,99 @@
-name: Release Linux Binary
+name: Release
 
+# Runs when a version tag such as v1.2.0 is pushed.
+# Builds a static binary + .deb for x86_64 and aarch64, then publishes one
+# GitHub Release containing every asset plus a SHA256SUMS file.
 on:
   push:
     tags:
       - "v*"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  build-linux:
-    runs-on: ubuntu-latest
+  build:
+    name: Build (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            arch: x86_64
+            file_match: "x86-64"
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+            file_match: "ARM aarch64"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Install dependencies
         run: |
-          sudo apt update
-          sudo apt install -y gcc make libreadline-dev
+          sudo apt-get update
+          sudo apt-get install -y gcc make libreadline-dev dpkg-dev file
 
-      - name: Build release binary
-        run: make release
+      - name: Build static binary
+        run: make static
 
-      - name: Package artifact
+      - name: Verify binary
+        env:
+          FILE_MATCH: ${{ matrix.file_match }}
         run: |
-          mkdir -p dist
-          ARCH="$(uname -m)"
-          cp bin/nutshell "dist/nutshell-linux-${ARCH}"
+          set -euo pipefail
+          file bin/nutshell
+          file bin/nutshell | grep -q "statically linked"
+          file bin/nutshell | grep -q "$FILE_MATCH"
+          # Smoke test: the shell must start, run a command and exit cleanly.
+          printf 'echo smoke-ok\nexit\n' | ./bin/nutshell | grep -q smoke-ok
+
+      - name: Stage release assets
+        env:
+          ARCH: ${{ matrix.arch }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          cp bin/nutshell "release-assets/nutshell-linux-${ARCH}"
+
+          # build-deb.sh runs its own (dynamic) build, so the static binary
+          # was copied out first.
+          VERSION="${TAG#v}" \
+          MAINTAINER="Vaibhav Gala <vaibhavGala262@users.noreply.github.com>" \
+            ./scripts/build-deb.sh
+          cp dist/nutshell_*.deb release-assets/
+          ls -la release-assets
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: nutshell-${{ matrix.arch }}
+          path: release-assets/*
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate checksums
+        working-directory: release-assets
+        run: |
+          set -euo pipefail
+          sha256sum nutshell* > SHA256SUMS
+          cat SHA256SUMS
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/nutshell-linux-*
+          files: release-assets/*
+          fail_on_unmatched_files: true
