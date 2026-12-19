@@ -56,6 +56,29 @@ Whether you're a developer looking for a customizable shell or a student studyin
 
 ---
 
+## ⚡ Quick Install (Linux x86_64 / aarch64, WSL)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/vaibhavGala262/NutShell/main/install.sh | bash
+```
+
+The installer downloads the prebuilt static binary for your CPU, **verifies its SHA-256 checksum**, and installs it to `/usr/local/bin` (when run as root) or `~/.local/bin` (otherwise). No `sudo` is used and no build tools or libraries are required.
+
+```bash
+# Install a specific version
+curl -fsSL https://raw.githubusercontent.com/vaibhavGala262/NutShell/main/install.sh | bash -s -- --version v1.0.0
+
+# Install system-wide
+curl -fsSL https://raw.githubusercontent.com/vaibhavGala262/NutShell/main/install.sh | sudo bash
+
+# Uninstall
+rm "$(command -v nutshell)"
+```
+
+Prefer to read the script first? It's [`install.sh`](install.sh). macOS users: build from source (below) for now.
+
+---
+
 ## 📦 Installation
 
 ### Prerequisites
@@ -118,7 +141,7 @@ sudo apt install gcc make libreadline-dev git
 
 ## 📤 Binary Releases (Linux)
 
-This repo includes a GitHub Actions workflow that builds a Linux binary on tag push.
+This repo includes a GitHub Actions workflow that builds on every version tag push.
 
 ### Create a Release
 
@@ -128,10 +151,20 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-That will create a GitHub Release and attach a Linux binary named like:
+That builds on x86_64 and aarch64 runners and, only if **both** succeed, publishes one GitHub Release with:
 
 ```
-nutshell-linux-x86_64
+nutshell-linux-x86_64          # static binary, no dependencies
+nutshell-linux-aarch64         # static binary, no dependencies
+nutshell_<version>_amd64.deb   # Debian/Ubuntu package
+nutshell_<version>_arm64.deb   # Debian/Ubuntu package (ARM)
+SHA256SUMS                     # checksums for all of the above
+```
+
+### Verify a Manual Download
+
+```bash
+sha256sum -c SHA256SUMS --ignore-missing
 ```
 
 ### Download Without Opening Releases
@@ -151,6 +184,42 @@ curl -L -o nutshell-linux-x86_64 \
 	https://github.com/vaibhavGala262/Nutshell/releases/download/v1.0.0/nutshell-linux-x86_64
 chmod +x nutshell-linux-x86_64
 ./nutshell-linux-x86_64
+```
+
+---
+
+## 📦 Debian Package (.deb)
+
+Each release also ships a `.deb`. Download it from the Releases page and install it (this pulls in `libreadline` automatically):
+
+```bash
+sudo apt install ./nutshell_<version>_amd64.deb
+```
+
+Or build a Debian package locally (Ubuntu/Debian):
+
+```bash
+sudo apt update
+sudo apt install dpkg-dev
+make deb
+```
+
+The package will be created in `dist/`:
+
+```
+dist/nutshell_<version>_<arch>.deb
+```
+
+Install it with:
+
+```bash
+sudo dpkg -i dist/nutshell_<version>_<arch>.deb
+```
+
+If you want to set the maintainer name used in the package metadata:
+
+```bash
+MAINTAINER="Your Name <you@example.com>" make deb
 ```
 
 <details>
